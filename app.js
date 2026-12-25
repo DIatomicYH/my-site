@@ -129,7 +129,7 @@
             <span class="subj-nav-date">${s.examMeta.date.slice(5)} ${s.examMeta.timeRange.slice(0, 5)}</span>
           </div>
           <div class="subj-nav-meta">
-            <span>考场 ${s.examMeta.room} · 座${s.examMeta.seat}</span>
+            <span>${s.examMeta.weekday} · 共 ${st.total} 项</span>
             <span>${st.mastered}/${st.total} (${st.pct}%)</span>
           </div>
           <div class="mini-bar"><div class="mini-bar-fill" style="width:${st.pct}%;background:${s.color}"></div></div>
@@ -167,10 +167,10 @@
         <div class="hero-top">
           <div>
             <h1 class="hero-title">📚 2026-2027 期末一站式冲刺复习站</h1>
-            <div class="hero-sub">${window.EXAM_SCHEDULE.semester} · 按考表顺序排兵布阵 · 首要目标：记住题目与答案</div>
+            <div class="hero-sub">${window.EXAM_SCHEDULE.semester} · 按考试先后顺序排兵布阵 · 考场与座位请各自核对教务考表</div>
           </div>
           <div class="countdown-pill" id="live-countdown" data-start="${nextExam.examMeta.startTime}" data-end="${nextExam.examMeta.endTime}">
-            <span>🔥 下一场：${nextExam.name}（${nextExam.examMeta.room} · 座${nextExam.examMeta.seat}）</span>
+            <span>🔥 下一场：${nextExam.name}（${nextExam.examMeta.date.slice(5)} ${nextExam.examMeta.timeRange.slice(0, 5)}）</span>
             <span class="countdown-big">${nextCd.text}</span>
           </div>
         </div>
@@ -195,12 +195,8 @@
               </div>
               <div class="exam-card-time">🕒 ${s.examMeta.date} (${s.examMeta.weekday}) ${s.examMeta.timeRange}</div>
               <div class="exam-card-info">
-                <span>📍 考场 <strong>${s.examMeta.room}</strong></span>
-                <span>💺 座位 <strong>${s.examMeta.seat}</strong></span>
-                <span>📦 领返 <strong>${s.examMeta.returnLoc}</strong></span>
-              </div>
-              <div class="exam-card-info" style="font-size:11.8px;color:var(--text-muted)">
-                <span>监考：${s.examMeta.invigilators}</span>
+                <span>📝 共 <strong>${st.total}</strong> 项考点与真题</span>
+                <span>📚 ${s.sections.length} 个题型模块</span>
               </div>
               <div class="exam-card-tags">
                 ${s.examMeta.tags.map(t => `<span class="tag-chip ${t.includes('⚠️') || t.includes('首战') ? 'urgent' : ''}">${t}</span>`).join("")}
@@ -271,9 +267,8 @@
             <h1 class="subj-title">${subj.name}</h1>
             <div class="subj-meta-pills">
               <span class="meta-pill">🕒 ${subj.examMeta.date} (${subj.examMeta.weekday}) ${subj.examMeta.timeRange}</span>
-              <span class="meta-pill">📍 考场 <strong>${subj.examMeta.room}</strong> · 座位 <strong>${subj.examMeta.seat}</strong></span>
-              <span class="meta-pill">📦 领返：${subj.examMeta.returnLoc}</span>
-              <span class="meta-pill">👨‍🏫 ${subj.examMeta.invigilators}</span>
+              <span class="meta-pill">📝 共 <strong>${st.total}</strong> 项考点与真题</span>
+              <span class="meta-pill">📌 考场与座位请核对个人教务考表</span>
             </div>
           </div>
           <div style="text-align:right">

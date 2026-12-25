@@ -1,5 +1,5 @@
 window.EXAM_SCHEDULE = {
-  semester: "2026-2027学年第一学期 · 合川校区期末考试",
+  semester: "2026-2027学年第一学期 · 班级期末共享复习站",
   subjectsOrder: [
     "gongkong",
     "dianlidianzi",

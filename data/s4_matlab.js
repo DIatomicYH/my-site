@@ -11,10 +11,6 @@ window.EXAM_DATA["matlab"] = {
     startTime: "2026-12-31T10:10:00+08:00",
     endTime: "2026-12-31T12:10:00+08:00",
     timeRange: "10:10 ~ 12:10",
-    room: "9403",
-    seat: "13",
-    invigilators: "韩雪英 [主]",
-    returnLoc: "竹逸A301",
     tags: ["⚠️ 当天双考(上午场)", "7道必背MATLAB代码", "含老师课堂6张实拍代码"],
     notice: "已将老师发的《练习(1).docx》与课堂实拍的 6 张 MATLAB 代码照片（Untitled.m ~ Untitled6.m）全部对照整理！注意有两处题干数值差异（分段函数 +2 vs +1；频域作图传函 10/[s(s+1)(s+2)] vs 1/[s(s+3)(s+5)]），已全部双版标注！"
   },
