@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026-2027 期末一站式复习站 · 7科全题库背诵与刷题</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="mobile-bar">
+    <button class="icon-btn" id="mobile-menu">☰ 7科目录</button>
+    <strong>📚 期末一站式复习站</strong>
+    <button class="icon-btn" id="mobile-theme">🌙</button>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div>
+          <div class="brand-title">🎓 期末一站式复习站</div>
+          <div class="brand-sub">合川校区 · 7科考表驱动</div>
+        </div>
+        <button class="icon-btn" id="theme-toggle" title="切换日间/护眼暗色模式">🌙 暗色</button>
+      </div>
+
+      <button class="nav-overview active" id="nav-overview">
+        <span>🗓️ 考表总览与复习路线</span>
+        <span>7科</span>
+      </button>
+
+      <div class="nav-label">按考试先后顺序</div>
+      <nav class="subject-nav-list" id="subject-nav-list"></nav>
+
+      <div class="sidebar-footer">
+        <div class="kbd-hint">
+          <strong>⌨️ 快捷键</strong><br>
+          背题：<kbd>Space</kbd> 显隐答案<br>
+          闪卡：<kbd>Space</kbd> 翻面 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 评级
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn" id="export-progress" style="flex:1;font-size:12px;">💾 备份进度</button>
+          <button class="icon-btn" id="reset-progress" style="font-size:12px;">清空</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area" id="main-content"></main>
+  </div>
+
+  <div class="lightbox" id="lightbox" title="点击任意处关闭">
+    <img src="" alt="放大预览">
+  </div>
+
+  <!-- 100% Offline-Ready Data & App Scripts (Works cleanly over file:// and http://) -->
+  <script src="data/schedule.js"></script>
+  <script src="data/s1_gongkong.js"></script>
+  <script src="data/s2_dianlidianzi.js"></script>
+  <script src="data/s3_pinpai.js"></script>
+  <script src="data/s4_matlab.js"></script>
+  <script src="data/s5_zutai.js"></script>
+  <script src="data/s6_zikong.js"></script>
+  <script src="data/s7_chuanganqi.js"></script>
+  <script src="labs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
