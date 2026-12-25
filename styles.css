@@ -457,6 +457,9 @@ body {
   gap: 8px;
   margin-top: 10px;
 }
+.filter-actions {
+  display: contents;
+}
 .search-input {
   flex: 1;
   min-width: 180px;
@@ -1007,6 +1010,20 @@ body.dark .variant-box h4 { color: #60A5FA; }
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
+/* Mobile Floating Toggle & Drawer Backdrop (Hidden on Desktop) */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  z-index: 25;
+}
+.sidebar-backdrop.open { display: block; }
+
+.mobile-hide-fab {
+  display: none;
+}
+
 /* --- Responsive --- */
 @media (max-width: 920px) {
   .app-shell { grid-template-columns: 1fr; }
@@ -1026,9 +1043,178 @@ body.dark .variant-box h4 { color: #60A5FA; }
   .cs-pair-row { grid-template-columns: 1fr; gap: 4px; }
 }
 
+@media (max-width: 768px) {
+  body {
+    font-size: 14.5px;
+    overflow-x: clip;
+  }
+  .main-area {
+    padding: 10px 12px 76px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  /* 1. Compact Sticky Top Bar + Unstick Control Toolbar */
+  .mobile-bar {
+    padding: 7px 12px;
+    font-size: 14px;
+    gap: 8px;
+  }
+  .mobile-bar .icon-btn {
+    padding: 5px 8px;
+    font-size: 12.5px;
+  }
+  .toolbar-wrap {
+    position: static;
+    top: auto;
+    padding: 6px 0 8px;
+  }
+
+  /* Compact Subject & Hero Header */
+  .hero-banner { padding: 14px 14px; margin-bottom: 14px; }
+  .hero-title { font-size: 19px; }
+  .countdown-pill { width: 100%; padding: 8px 12px; font-size: 12.5px; }
+  .countdown-big { font-size: 16px; }
+  .stats-row { gap: 8px; margin-top: 12px; }
+  .stat-box { padding: 9px 11px; }
+  .stat-num { font-size: 19px; }
+
+  .subj-header { padding: 12px 13px; margin-bottom: 10px; }
+  .subj-title { font-size: 18px; }
+  .subj-meta-pills { gap: 5px; margin-top: 6px; font-size: 11.5px; }
+  .meta-pill { padding: 2px 8px; }
+  .score-strip { gap: 5px; margin-top: 8px; }
+  .score-chip { font-size: 11.5px; padding: 3px 8px; }
+  .subj-notice { margin-top: 8px; padding: 8px 10px; font-size: 12.5px; }
+
+  /* Compact Control Panel + Hide Desktop Keyboard Hints */
+  .shortcut-hint { display: none !important; }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+  }
+  .mode-tab {
+    min-width: 0;
+    padding: 7px 6px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .filter-bar {
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .search-input {
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .filter-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    gap: 6px;
+  }
+  .filter-actions .ctrl-btn {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .filter-bar > .ctrl-btn {
+    flex: 1 1 auto;
+    padding: 6px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  /* 2. Single-Row Horizontal Scrollable Category Pills */
+  .section-pills {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    gap: 6px;
+    margin-top: 6px;
+    padding-bottom: 2px;
+  }
+  .section-pills::-webkit-scrollbar { display: none; }
+  .sec-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  /* Prevent Horizontal Overflow on 390px Cards, Grids & Tables */
+  .exam-grid, .cs-grid, .q-options { grid-template-columns: 1fr; }
+  .q-card {
+    padding: 13px 13px;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  .q-list { gap: 10px; }
+  .q-options { padding: 8px 10px; gap: 5px; }
+  .ans-box { padding: 10px 11px; }
+  .mini-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .code-block { font-size: 12px; padding: 10px 11px; }
+  .math-block { font-size: 0.98em; padding: 7px 10px; overflow-x: auto; }
+  .fc-card { padding: 18px 15px; min-height: 260px; }
+  .fc-actions { gap: 6px; }
+  .fc-btn { padding: 10px 6px; font-size: 12px; }
+  .quiz-header { padding: 11px 13px; font-size: 13px; gap: 6px; }
+  .lab-controls { gap: 6px 8px; font-size: 12px; }
+
+  /* Lightweight Bottom-Right Floating Hide-Answer Button */
+  .mobile-hide-fab.visible {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    position: fixed;
+    right: 14px;
+    bottom: 18px;
+    z-index: 35;
+    padding: 9px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s, color 0.15s;
+  }
+  .mobile-hide-fab.visible:active { transform: scale(0.95); }
+  .mobile-hide-fab.active {
+    background: var(--text-main);
+    color: var(--surface);
+    border-color: var(--text-main);
+  }
+}
+
 /* --- Print Cheat Sheet cleanly --- */
 @media print {
-  .sidebar, .mobile-bar, .toolbar-wrap, .mastery-group, .layer2-row, .icon-btn { display: none !important; }
+  .sidebar, .sidebar-backdrop, .mobile-bar, .mobile-hide-fab, .toolbar-wrap, .mastery-group, .layer2-row, .icon-btn { display: none !important; }
   .app-shell { display: block; }
   .main-area { max-width: 100%; padding: 0; }
   .q-card, .cs-card { break-inside: avoid; box-shadow: none; }

@@ -140,12 +140,24 @@
       btn.addEventListener("click", () => {
         openSubject(btn.dataset.subj);
         document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sidebar-backdrop").classList.remove("open");
       });
     });
 
     // Dark button text
     const themeBtn = document.getElementById("theme-toggle");
     if (themeBtn) themeBtn.textContent = state.dark ? "☀️ 日间" : "🌙 暗色";
+    const mobileThemeBtn = document.getElementById("mobile-theme");
+    if (mobileThemeBtn) mobileThemeBtn.textContent = state.dark ? "☀️" : "🌙";
+  }
+
+  function updateMobileFab() {
+    const fab = document.getElementById("mobile-hide-fab");
+    if (!fab) return;
+    const show = state.view !== "overview" && state.mode === "recite";
+    fab.classList.toggle("visible", show);
+    fab.classList.toggle("active", state.hideAnswers);
+    fab.textContent = state.hideAnswers ? "👁 显示答案" : "🙈 遮盖背诵";
   }
 
   // --- Overview Dashboard ---
@@ -310,6 +322,7 @@
     else if (state.mode === "flashcard") renderFlashcardMode(subj);
     else if (state.mode === "quiz") renderQuizMode(subj);
     else if (state.mode === "cheatsheet") renderCheatSheetMode(subj);
+    updateMobileFab();
   }
 
   // --- MODE 1: Recite & Cloze Mode ---
@@ -341,9 +354,11 @@
     subbar.innerHTML = `
       <div class="filter-bar">
         <input class="search-input" id="search-box" type="search" placeholder="🔍 搜索题干、关键词、公式或口诀..." value="${state.search.replace(/"/g, '&quot;')}">
-        <button class="ctrl-btn ${state.hideAnswers ? 'on' : ''}" id="toggle-hide-btn">${state.hideAnswers ? '👁 显示全部答案 (Space)' : '🙈 遮盖背诵模式 (Space)'}</button>
-        <button class="ctrl-btn ${state.statusFilter === 'unmastered' ? 'on' : ''}" data-sf="unmastered">只看未牢记</button>
-        <button class="ctrl-btn ${state.statusFilter === 'fuzzy_wrong' ? 'on' : ''}" data-sf="fuzzy_wrong">模糊/错题</button>
+        <div class="filter-actions">
+          <button class="ctrl-btn ${state.hideAnswers ? 'on' : ''}" id="toggle-hide-btn">${state.hideAnswers ? '👁 显示全部答案<span class="shortcut-hint"> (Space)</span>' : '🙈 遮盖背诵模式<span class="shortcut-hint"> (Space)</span>'}</button>
+          <button class="ctrl-btn ${state.statusFilter === 'unmastered' ? 'on' : ''}" data-sf="unmastered">只看未牢记</button>
+          <button class="ctrl-btn ${state.statusFilter === 'fuzzy_wrong' ? 'on' : ''}" data-sf="fuzzy_wrong">模糊/错题</button>
+        </div>
       </div>
       <div class="section-pills">
         <button class="sec-pill ${state.sectionFilter === 'all' ? 'active' : ''}" data-sec="all">全部 (${subj.items.length})</button>
@@ -353,6 +368,7 @@
         }).join("")}
       </div>
     `;
+    updateMobileFab();
 
     const sbox = document.getElementById("search-box");
     sbox.addEventListener("input", e => { state.search = e.target.value; renderReciteCards(subj); });
@@ -565,7 +581,7 @@
       <div class="fc-wrap">
         <div class="fc-progress">
           <span>当前剩余队列：<strong>${state.fcQueue.length}</strong> 张闪卡</span>
-          <span>快捷键：<kbd>Space</kbd> 翻面 · <kbd>1</kbd> 重排 · <kbd>2</kbd> 模糊 · <kbd>3</kbd> 秒杀</span>
+          <span class="shortcut-hint">快捷键：<kbd>Space</kbd> 翻面 · <kbd>1</kbd> 重排 · <kbd>2</kbd> 模糊 · <kbd>3</kbd> 秒杀</span>
         </div>
         <div class="fc-card">
           <div>
@@ -595,11 +611,11 @@
 
           <div class="fc-actions">
             ${!state.fcFlipped
-              ? `<button class="fc-btn flip" id="fc-flip-btn">👀 翻面揭晓答案 (Space)</button>`
+              ? `<button class="fc-btn flip" id="fc-flip-btn">👀 翻面揭晓答案<span class="shortcut-hint"> (Space)</span></button>`
               : `
-                <button class="fc-btn again" data-fc="again">1 · 没记住 (5张后重来)</button>
-                <button class="fc-btn fuzzy" data-fc="fuzzy">2 · 模糊 (队尾重来)</button>
-                <button class="fc-btn good" data-fc="good">3 · 已牢记 (移出本轮✓)</button>
+                <button class="fc-btn again" data-fc="again"><span class="shortcut-hint">1 · </span>没记住 (5张后重来)</button>
+                <button class="fc-btn fuzzy" data-fc="fuzzy"><span class="shortcut-hint">2 · </span>模糊 (队尾重来)</button>
+                <button class="fc-btn good" data-fc="good"><span class="shortcut-hint">3 · </span>已牢记 (移出本轮✓)</button>
               `}
           </div>
         </div>
@@ -829,6 +845,7 @@
     renderSidebar();
     if (state.view === "overview") renderOverview();
     else renderSubject();
+    updateMobileFab();
   }
 
   // --- Keyboard Shortcuts ---
@@ -855,10 +872,14 @@
   window.addEventListener("DOMContentLoaded", () => {
     loadState();
 
+    const closeSidebar = () => {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("sidebar-backdrop").classList.remove("open");
+    };
     document.getElementById("nav-overview").addEventListener("click", () => {
       state.view = "overview";
       renderAll();
-      document.getElementById("sidebar").classList.remove("open");
+      closeSidebar();
     });
 
     const toggleDark = () => {
@@ -870,7 +891,32 @@
     document.getElementById("theme-toggle").addEventListener("click", toggleDark);
     document.getElementById("mobile-theme").addEventListener("click", toggleDark);
     document.getElementById("mobile-menu").addEventListener("click", () => {
-      document.getElementById("sidebar").classList.toggle("open");
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      const willOpen = !sb.classList.contains("open");
+      sb.classList.toggle("open", willOpen);
+      bd.classList.toggle("open", willOpen);
+    });
+    document.getElementById("sidebar-backdrop").addEventListener("click", closeSidebar);
+
+    document.getElementById("mobile-hide-fab").addEventListener("click", () => {
+      if (state.view === "overview" || state.mode !== "recite") return;
+      const subj = window.EXAM_DATA[state.view];
+      state.hideAnswers = !state.hideAnswers;
+      const body = document.getElementById("mode-body");
+      if (body) body.className = state.hideAnswers ? "hide-answers" : "";
+      const btn = document.getElementById("toggle-hide-btn");
+      if (btn) {
+        btn.classList.toggle("on", state.hideAnswers);
+        btn.innerHTML = state.hideAnswers
+          ? '👁 显示全部答案<span class="shortcut-hint"> (Space)</span>'
+          : '🙈 遮盖背诵模式<span class="shortcut-hint"> (Space)</span>';
+      }
+      if (!state.hideAnswers && body) {
+        body.querySelectorAll(".card-revealed").forEach(c => c.classList.remove("card-revealed"));
+        body.querySelectorAll(".cloze.revealed").forEach(c => c.classList.remove("revealed"));
+      }
+      updateMobileFab();
     });
 
     // Backup / Reset progress
