@@ -910,7 +910,7 @@
         ${photos.length ? `
           <div class="section-pills" style="margin-top:4px;width:100%;">
             <button class="sec-pill ${state.origSubTab === 'all' ? 'active' : ''}" data-ost="all">全部 (${file.pageCount + photos.length})</button>
-            <button class="sec-pill ${state.origSubTab === 'doc' ? 'active' : ''}" data-ost="doc">📝 练习(1).docx (${file.pageCount}页)</button>
+            <button class="sec-pill ${state.origSubTab === 'doc' ? 'active' : ''}" data-ost="doc">📝 ${file.title} (${file.pageCount}页)</button>
             <button class="sec-pill ${state.origSubTab === 'photos' ? 'active' : ''}" data-ost="photos">📷 课堂实拍代码 (${photos.length}张)</button>
           </div>` : ""}
       </div>

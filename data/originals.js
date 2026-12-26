@@ -85,11 +85,11 @@ window.EXAM_ORIGINALS = {
   "matlab": {
     "files": [
       {
-        "title": "练习(1).docx",
-        "downloadName": "练习(1).docx",
-        "src": "assets/originals/matlab_lianxi.docx",
+        "title": "MATLAB复习题（两版融合完整版）.docx",
+        "downloadName": "MATLAB复习题（两版融合完整版）.docx",
+        "src": "assets/originals/matlab_lianxi_merged.docx",
         "type": "docx",
-        "size": "327 KB",
+        "size": "41 KB",
         "pageCount": 4,
         "pages": [
           "assets/originals/pages/matlab/p01.webp",
