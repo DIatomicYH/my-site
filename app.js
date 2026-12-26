@@ -24,7 +24,11 @@
     quizAnswers: {},  // { itemId: 'A' | ['A','B'] }
     quizChecked: {},  // { itemId: true }
     quizOnlyWrong: false,
-    quizShuffled: false
+    quizShuffled: false,
+    // Original file viewer state
+    origView: "scroll", // "scroll" | "single"
+    origPage: 1,
+    origSubTab: "all"   // for matlab: "all" | "doc" | "photos"
   };
 
   // --- Persistence ---
@@ -214,9 +218,9 @@
                 ${s.examMeta.tags.map(t => `<span class="tag-chip ${t.includes('⚠️') || t.includes('首战') ? 'urgent' : ''}">${t}</span>`).join("")}
               </div>
               <div style="margin-top:auto;padding-top:6px;">
-                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
-                  <span>背诵进度：${st.mastered} / ${st.total} 题</span>
-                  <span><strong>${st.pct}%</strong>${st.wrong ? ` · <span style="color:#DC2626">错${st.wrong}</span>` : ""}</span>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-muted);gap:8px;">
+                  <span>背诵进度：${st.mastered} / ${st.total} 题 (${st.pct}%)${st.wrong ? ` · <span style="color:#DC2626">错${st.wrong}</span>` : ""}</span>
+                  <button class="orig-quick-btn" data-open-orig="${s.id}" type="button">📄 原文件</button>
                 </div>
                 <div class="mini-bar"><div class="mini-bar-fill" style="width:${st.pct}%;background:${s.color}"></div></div>
               </div>
@@ -246,6 +250,12 @@
       </div>
     `;
 
+    main.querySelectorAll("[data-open-orig]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        openSubject(btn.dataset.openOrig, "original");
+      });
+    });
     main.querySelectorAll("[data-open]").forEach(el => {
       el.addEventListener("click", () => openSubject(el.dataset.open));
     });
@@ -260,6 +270,8 @@
     state.search = "";
     state.fcQueue = [];
     state.quizItems = [];
+    state.origPage = 1;
+    state.origSubTab = "all";
     renderAll();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -298,10 +310,11 @@
 
       <div class="toolbar-wrap">
         <div class="mode-tabs">
-          <button class="mode-tab ${state.mode === 'recite' ? 'active' : ''}" data-mode="recite">📖 背题速览 (默认)</button>
+          <button class="mode-tab ${state.mode === 'recite' ? 'active' : ''}" data-mode="recite">📖 背题速览</button>
           <button class="mode-tab ${state.mode === 'flashcard' ? 'active' : ''}" data-mode="flashcard">🗂️ 闪卡盲背</button>
           <button class="mode-tab ${state.mode === 'quiz' ? 'active' : ''}" data-mode="quiz">✍️ 真题自测 ${st.wrong ? `(错${st.wrong})` : ''}</button>
-          <button class="mode-tab ${state.mode === 'cheatsheet' ? 'active' : ''}" data-mode="cheatsheet">⚡ 考前10分钟速记</button>
+          <button class="mode-tab ${state.mode === 'cheatsheet' ? 'active' : ''}" data-mode="cheatsheet">⚡ 考前速记</button>
+          <button class="mode-tab mode-tab-orig ${state.mode === 'original' ? 'active' : ''}" data-mode="original">📄 原文件直览</button>
         </div>
         <div id="mode-subbar"></div>
       </div>
@@ -322,6 +335,7 @@
     else if (state.mode === "flashcard") renderFlashcardMode(subj);
     else if (state.mode === "quiz") renderQuizMode(subj);
     else if (state.mode === "cheatsheet") renderCheatSheetMode(subj);
+    else if (state.mode === "original") renderOriginalMode(subj);
     updateMobileFab();
   }
 
@@ -838,6 +852,134 @@
           </div>`).join("")}
       </div>
     `;
+  }
+
+  // --- MODE 5: Original Teacher File Direct Viewer & Download ---
+  function renderOriginalMode(subj) {
+    const orig = window.EXAM_ORIGINALS && window.EXAM_ORIGINALS[subj.id];
+    const subbar = document.getElementById("mode-subbar");
+    const body = document.getElementById("mode-body");
+    body.className = "";
+
+    if (!orig || !orig.files || !orig.files.length) {
+      subbar.innerHTML = "";
+      body.innerHTML = `<div class="q-card" style="text-align:center;padding:36px;color:var(--text-muted)">暂无原文件数据</div>`;
+      return;
+    }
+
+    const file = orig.files[0];
+    const photos = orig.photos || [];
+    const typeLabel = file.type === "pptx" ? "PPTX 课件" : (file.type === "docx" ? "DOCX 文档" : "PDF 文档");
+    const typeIcon = file.type === "pptx" ? "📊" : (file.type === "docx" ? "📝" : "📕");
+
+    // Build unified items list according to subTab (for MATLAB with doc + 6 photos)
+    let displayPages = [];
+    if (state.origSubTab !== "photos") {
+      file.pages.forEach((src, i) => {
+        displayPages.push({ src, label: `${file.title} · 第 ${i + 1} / ${file.pageCount} 页`, isPhoto: false });
+      });
+    }
+    if (photos.length && state.origSubTab !== "doc") {
+      photos.forEach((ph, i) => {
+        displayPages.push({ src: ph.src, label: ph.caption, downloadSrc: ph.src, downloadName: `MATLAB_${ph.caption.split('：')[1]?.split('（')[0] || (i + 1)}.jpg`, size: ph.size, isPhoto: true });
+      });
+    }
+    if (state.origPage > displayPages.length) state.origPage = 1;
+    if (state.origPage < 1) state.origPage = 1;
+
+    subbar.innerHTML = `
+      <div class="orig-header-card">
+        <div class="orig-file-info">
+          <div class="orig-file-title">${typeIcon} ${file.title}</div>
+          <div class="orig-file-meta">
+            <span>${typeLabel} · ${file.size} · 共 ${file.pageCount} 页${photos.length ? ` + ${photos.length} 张课堂代码原图` : ""}</span>
+            <span>点击任意页面可全屏放大查看</span>
+          </div>
+        </div>
+        <div class="orig-file-actions">
+          <a class="ctrl-btn on orig-dl-btn" href="${file.src}" download="${file.downloadName}">⬇️ 下载原文件</a>
+          ${file.type === "pdf" ? `<a class="ctrl-btn orig-dl-btn" href="${file.src}" target="_blank" rel="noopener">🔗 浏览器直开PDF</a>` : ""}
+          <button class="ctrl-btn" id="orig-back-recite">✨ 切回优化排版</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-actions">
+          <button class="ctrl-btn ${state.origView === 'scroll' ? 'on' : ''}" data-ov="scroll">📜 连续滚动 (${displayPages.length}页)</button>
+          <button class="ctrl-btn ${state.origView === 'single' ? 'on' : ''}" data-ov="single">📖 单页翻阅</button>
+        </div>
+        ${photos.length ? `
+          <div class="section-pills" style="margin-top:4px;width:100%;">
+            <button class="sec-pill ${state.origSubTab === 'all' ? 'active' : ''}" data-ost="all">全部 (${file.pageCount + photos.length})</button>
+            <button class="sec-pill ${state.origSubTab === 'doc' ? 'active' : ''}" data-ost="doc">📝 练习(1).docx (${file.pageCount}页)</button>
+            <button class="sec-pill ${state.origSubTab === 'photos' ? 'active' : ''}" data-ost="photos">📷 课堂实拍代码 (${photos.length}张)</button>
+          </div>` : ""}
+      </div>
+    `;
+
+    document.getElementById("orig-back-recite").addEventListener("click", () => {
+      state.mode = "recite"; renderSubject();
+    });
+    subbar.querySelectorAll("[data-ov]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.origView = btn.dataset.ov;
+        renderOriginalMode(subj);
+      });
+    });
+    subbar.querySelectorAll("[data-ost]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.origSubTab = btn.dataset.ost;
+        state.origPage = 1;
+        renderOriginalMode(subj);
+      });
+    });
+
+    if (state.origView === "single") {
+      const cur = displayPages[state.origPage - 1];
+      body.innerHTML = `
+        <div class="orig-pager">
+          <button class="ctrl-btn" id="orig-prev" ${state.origPage <= 1 ? 'disabled' : ''}>← 上一页</button>
+          <select class="lab-inp" id="orig-jump" aria-label="跳转页码">
+            ${displayPages.map((p, idx) => `<option value="${idx + 1}" ${idx + 1 === state.origPage ? 'selected' : ''}>第 ${idx + 1} / ${displayPages.length} 页</option>`).join("")}
+          </select>
+          <button class="ctrl-btn" id="orig-next" ${state.origPage >= displayPages.length ? 'disabled' : ''}>下一页 →</button>
+        </div>
+        <div class="orig-page-card">
+          <div class="orig-page-cap">
+            <span>${cur.label}</span>
+            ${cur.downloadSrc ? `<a class="orig-mini-dl" href="${cur.downloadSrc}" download="${cur.downloadName}">⬇️ 下载此图 (${cur.size})</a>` : ""}
+          </div>
+          <figure class="img-fig orig-page-fig">
+            <img src="${cur.src}" alt="${cur.label}">
+          </figure>
+        </div>
+        <div class="orig-pager" style="margin-top:12px;">
+          <button class="ctrl-btn" id="orig-prev-b" ${state.origPage <= 1 ? 'disabled' : ''}>← 上一页</button>
+          <span style="font-size:13px;color:var(--text-muted)">${state.origPage} / ${displayPages.length}</span>
+          <button class="ctrl-btn" id="orig-next-b" ${state.origPage >= displayPages.length ? 'disabled' : ''}>下一页 →</button>
+        </div>
+      `;
+      const go = n => { state.origPage = Math.max(1, Math.min(displayPages.length, n)); renderOriginalMode(subj); window.scrollTo({ top: 0, behavior: "smooth" }); };
+      document.getElementById("orig-prev").addEventListener("click", () => go(state.origPage - 1));
+      document.getElementById("orig-next").addEventListener("click", () => go(state.origPage + 1));
+      document.getElementById("orig-prev-b").addEventListener("click", () => go(state.origPage - 1));
+      document.getElementById("orig-next-b").addEventListener("click", () => go(state.origPage + 1));
+      document.getElementById("orig-jump").addEventListener("change", e => go(+e.target.value));
+    } else {
+      body.innerHTML = `
+        <div class="orig-pages-list">
+          ${displayPages.map((p, idx) => `
+            <div class="orig-page-card">
+              <div class="orig-page-cap">
+                <span>${p.label}</span>
+                ${p.downloadSrc ? `<a class="orig-mini-dl" href="${p.downloadSrc}" download="${p.downloadName}">⬇️ 下载原图 (${p.size})</a>` : `<span style="font-size:11.5px;color:var(--text-muted)">#${idx + 1}</span>`}
+              </div>
+              <figure class="img-fig orig-page-fig">
+                <img src="${p.src}" alt="${p.label}" loading="${idx < 2 ? 'eager' : 'lazy'}">
+              </figure>
+            </div>`).join("")}
+        </div>
+      `;
+    }
   }
 
   // --- Master Render ---
