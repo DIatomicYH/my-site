@@ -934,36 +934,93 @@
     });
 
     if (state.origView === "single") {
+      const ratioClass =
+        (file.type === "pptx" && subj.id === "gongkong") ? "ratio-16-9" :
+        (file.type === "pptx" || state.origSubTab === "photos") ? "ratio-4-3" :
+        "ratio-a4";
       const cur = displayPages[state.origPage - 1];
       body.innerHTML = `
         <div class="orig-pager">
-          <button class="ctrl-btn" id="orig-prev" ${state.origPage <= 1 ? 'disabled' : ''}>← 上一页</button>
+          <button type="button" class="ctrl-btn" id="orig-prev">← 上一页</button>
           <select class="lab-inp" id="orig-jump" aria-label="跳转页码">
             ${displayPages.map((p, idx) => `<option value="${idx + 1}" ${idx + 1 === state.origPage ? 'selected' : ''}>第 ${idx + 1} / ${displayPages.length} 页</option>`).join("")}
           </select>
-          <button class="ctrl-btn" id="orig-next" ${state.origPage >= displayPages.length ? 'disabled' : ''}>下一页 →</button>
+          <button type="button" class="ctrl-btn" id="orig-next">下一页 →</button>
         </div>
         <div class="orig-page-card">
           <div class="orig-page-cap">
-            <span>${cur.label}</span>
-            ${cur.downloadSrc ? `<a class="orig-mini-dl" href="${cur.downloadSrc}" download="${cur.downloadName}">⬇️ 下载此图 (${cur.size})</a>` : ""}
+            <span class="orig-page-cap-text" id="orig-cap-text">${cur.label}</span>
+            <a class="orig-mini-dl" id="orig-cap-dl" style="display:none" href="#" download=""></a>
           </div>
-          <figure class="img-fig orig-page-fig">
-            <img src="${cur.src}" alt="${cur.label}">
+          <figure class="img-fig orig-single-stage ${ratioClass}">
+            <img id="orig-stage-img" src="${cur.src}" alt="${cur.label}">
           </figure>
         </div>
         <div class="orig-pager" style="margin-top:12px;">
-          <button class="ctrl-btn" id="orig-prev-b" ${state.origPage <= 1 ? 'disabled' : ''}>← 上一页</button>
-          <span style="font-size:13px;color:var(--text-muted)">${state.origPage} / ${displayPages.length}</span>
-          <button class="ctrl-btn" id="orig-next-b" ${state.origPage >= displayPages.length ? 'disabled' : ''}>下一页 →</button>
+          <button type="button" class="ctrl-btn" id="orig-prev-b">← 上一页</button>
+          <span id="orig-counter-b" style="font-size:13px;color:var(--text-muted)">${state.origPage} / ${displayPages.length}</span>
+          <button type="button" class="ctrl-btn" id="orig-next-b">下一页 →</button>
         </div>
       `;
-      const go = n => { state.origPage = Math.max(1, Math.min(displayPages.length, n)); renderOriginalMode(subj); window.scrollTo({ top: 0, behavior: "smooth" }); };
-      document.getElementById("orig-prev").addEventListener("click", () => go(state.origPage - 1));
-      document.getElementById("orig-next").addEventListener("click", () => go(state.origPage + 1));
-      document.getElementById("orig-prev-b").addEventListener("click", () => go(state.origPage - 1));
-      document.getElementById("orig-next-b").addEventListener("click", () => go(state.origPage + 1));
-      document.getElementById("orig-jump").addEventListener("change", e => go(+e.target.value));
+
+      const prevTop = document.getElementById("orig-prev");
+      const nextTop = document.getElementById("orig-next");
+      const prevBot = document.getElementById("orig-prev-b");
+      const nextBot = document.getElementById("orig-next-b");
+      const jumpSel = document.getElementById("orig-jump");
+      const capText = document.getElementById("orig-cap-text");
+      const capDl = document.getElementById("orig-cap-dl");
+      const stageImg = document.getElementById("orig-stage-img");
+      const counterBot = document.getElementById("orig-counter-b");
+      const preloaded = new Set();
+
+      const preloadNeighbors = idx => {
+        [idx - 1, idx + 1].forEach(j => {
+          if (j >= 0 && j < displayPages.length) {
+            const url = displayPages[j].src;
+            if (!preloaded.has(url)) {
+              preloaded.add(url);
+              const im = new Image();
+              im.src = url;
+            }
+          }
+        });
+      };
+
+      const applyPage = n => {
+        state.origPage = Math.max(1, Math.min(displayPages.length, n));
+        const item = displayPages[state.origPage - 1];
+        if (stageImg.getAttribute("src") !== item.src) {
+          stageImg.src = item.src;
+        }
+        stageImg.alt = item.label;
+        capText.textContent = item.label;
+        if (item.downloadSrc) {
+          capDl.style.display = "";
+          capDl.href = item.downloadSrc;
+          capDl.setAttribute("download", item.downloadName);
+          capDl.textContent = `⬇️ 下载此图 (${item.size})`;
+        } else {
+          capDl.style.display = "none";
+        }
+        jumpSel.value = String(state.origPage);
+        counterBot.textContent = `${state.origPage} / ${displayPages.length}`;
+        const atStart = state.origPage <= 1;
+        const atEnd = state.origPage >= displayPages.length;
+        prevTop.disabled = atStart;
+        prevBot.disabled = atStart;
+        nextTop.disabled = atEnd;
+        nextBot.disabled = atEnd;
+        preloadNeighbors(state.origPage - 1);
+      };
+
+      applyPage(state.origPage);
+
+      prevTop.addEventListener("click", e => { e.preventDefault(); applyPage(state.origPage - 1); });
+      nextTop.addEventListener("click", e => { e.preventDefault(); applyPage(state.origPage + 1); });
+      prevBot.addEventListener("click", e => { e.preventDefault(); applyPage(state.origPage - 1); });
+      nextBot.addEventListener("click", e => { e.preventDefault(); applyPage(state.origPage + 1); });
+      jumpSel.addEventListener("change", e => applyPage(+e.target.value));
     } else {
       body.innerHTML = `
         <div class="orig-pages-list">

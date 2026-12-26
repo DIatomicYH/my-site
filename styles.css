@@ -1072,6 +1072,13 @@ body.dark .variant-box h4 { color: #60A5FA; }
   font-weight: 700;
   color: var(--text-sub);
   margin-bottom: 8px;
+  min-height: 22px;
+}
+.orig-page-cap-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 .orig-mini-dl {
   font-size: 12px;
@@ -1079,6 +1086,7 @@ body.dark .variant-box h4 { color: #60A5FA; }
   text-decoration: none;
   font-weight: 700;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .orig-page-fig {
   width: 100%;
@@ -1089,6 +1097,26 @@ body.dark .variant-box h4 { color: #60A5FA; }
   width: 100%;
   max-height: none;
   height: auto;
+  border-radius: 4px;
+}
+.orig-single-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.orig-single-stage.ratio-4-3 { aspect-ratio: 4 / 3; }
+.orig-single-stage.ratio-a4 { aspect-ratio: 210 / 297; }
+.orig-single-stage img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  display: block;
   border-radius: 4px;
 }
 .orig-pager {
